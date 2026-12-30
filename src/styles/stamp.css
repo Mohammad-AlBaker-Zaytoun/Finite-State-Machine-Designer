@@ -1,0 +1,23 @@
+.stamp { position: absolute; width: 330px; height: 138px; margin: -69px 0 0 -165px; z-index: 3; pointer-events: none; rotate: -7deg; }
+.print { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; color: var(--red); mix-blend-mode: multiply; }
+.stamp.ok .print { color: var(--green); }
+.print::before, .print::after { content: ''; position: absolute; inset: 0; border: 6px solid; border-radius: 12px; filter: url(#worn); }
+.print::after { inset: 10px; border-width: 2px; border-radius: 6px; }
+.print b { font-size: 58px; line-height: 1; filter: url(#worn); }
+.print i { font-style: normal; font-size: 16px; font-weight: 700; line-height: 1.25; margin-top: 7px; max-width: 286px; overflow-wrap: anywhere; }
+
+/* The wooden block that comes down, prints and lifts away */
+.block { position: absolute; inset: -14px; border-radius: 14px; background: linear-gradient(160deg, #6d4022, #3b1f0f 60%, #271307); box-shadow: 0 30px 40px #0009, inset 0 2px 0 #ffffff30; opacity: 0; }
+.block s { position: absolute; left: 50%; top: 50%; width: 92px; height: 92px; margin: -46px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #c98a52, #6d3a1c 45%, #2b1408); box-shadow: 0 10px 18px #0009; }
+.stamp.hit .block { animation: slam .78s both; }
+.stamp.hit .print { animation: show .01s .2s both; }
+@keyframes slam {
+  0% { opacity: 0; transform: translate(60px, -190px) scale(1.7); }
+  12% { opacity: 1; }
+  26% { opacity: 1; transform: none; box-shadow: 0 2px 3px #000c; }
+  50% { opacity: 1; transform: none; box-shadow: 0 2px 3px #000c; animation-timing-function: ease-in; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(90px, -240px) scale(1.6); }
+}
+.sheet.thud { animation: thud .22s .2s; }
+@keyframes thud { 20% { transform: translate(1px, 5px); } 60% { transform: translate(-1px, -2px); } }

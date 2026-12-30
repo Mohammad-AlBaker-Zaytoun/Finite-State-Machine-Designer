@@ -1,185 +1,126 @@
-<!DOCTYPE html>
-<html>
-  <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
-  <head>
-    <title>Finite State Machine Designer - by Mohammad Zaytoun</title>
-    <link rel="icon" href="logo crs.png">
-    <meta charset="utf-8" />
-    <style>
-      body {
-        text-align: center;
-        margin: 0 30px 100px 30px;
-        font: 14px/18px "Lucida Grande", "Segoe UI", sans-serif;
-      }
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Finite State Machine Designer</title>
+<meta name="description" content="Draw a finite state machine on squared paper, type a word, and watch a brass ring walk your arrows to Accepted or Rejected.">
+<meta name="theme-color" content="#10261f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Finite State Machine Designer">
+<meta property="og:description" content="Draw a finite state machine on squared paper, type a word, and watch a brass ring walk your arrows to Accepted or Rejected.">
+<meta property="og:url" content="https://madebyzaytoun-fsm.netlify.app/">
+<meta property="og:image" content="https://madebyzaytoun-fsm.netlify.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A state machine inked on squared paper under a green lamp, with a brass ring moving along one arrow.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://madebyzaytoun-fsm.netlify.app/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/lamp-lettering-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/lamp-lettering-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/styles/main.css">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<a class="skip" id="skip" href="#word">Skip to the word</a>
+<canvas id="light" aria-hidden="true"></canvas>
+<svg id="lamp" aria-hidden="true"><defs>
+  <linearGradient id="enamel" x1="0" x2="1"><stop offset="0" stop-color="#123228"/><stop offset=".22" stop-color="#3f7a65"/><stop offset=".34" stop-color="#8fc0a9"/><stop offset=".44" stop-color="#3a7560"/><stop offset=".8" stop-color="#16392e"/><stop offset="1" stop-color="#0b1f19"/></linearGradient>
+  <linearGradient id="rod" x1="0" x2="1"><stop offset="0" stop-color="#5b421a"/><stop offset=".4" stop-color="#f0cf86"/><stop offset="1" stop-color="#6a4c1c"/></linearGradient>
+  <radialGradient id="bulb"><stop offset="0" stop-color="#fffdf2"/><stop offset=".45" stop-color="#ffe7a8"/><stop offset="1" stop-color="#e0a33c"/></radialGradient></defs>
+  <g><path id="rodLower"/><path id="rodUpper"/><circle id="elbow" r="9"/></g>
+  <g id="lampHead">
+    <path d="M-9-62h18v16h-18z" fill="url(#rod)"/>
+    <path d="M-20-48q20-9 40 0l6 13h-52z" fill="url(#enamel)"/>
+    <path d="M-26-36q26-10 52 0q34 10 45 50q-71 18-142 0q11-40 45-50z" fill="url(#enamel)"/>
+    <ellipse cy="14" rx="71" ry="11.5" fill="#e6d9ae"/><ellipse cy="15" rx="66" ry="9" fill="url(#bulb)"/>
+  </g>
+</svg>
 
-      h1 {
-        font: bold italic 50px Georgia, serif;
-      }
+<header class="strip">
+  <div class="group">
+    <details class="menu" id="sheetsMenu"><summary>Sheets</summary><div class="drop" id="sheetList"></div></details>
+    <details class="menu" id="saveMenu"><summary><span>Save<span class="wide"> or open</span></span></summary><div class="drop">
+      <button type="button" data-out="png">Picture (PNG)</button>
+      <button type="button" data-out="svg">Drawing (SVG)</button>
+      <button type="button" data-out="tex">LaTeX (TikZ)</button>
+      <hr>
+      <button type="button" data-out="link">Copy a link to this machine</button>
+      <button type="button" data-out="json">Machine file</button>
+      <button type="button" data-out="open">Open a machine file</button>
+    </div></details>
+    <input type="file" id="file" accept=".json,application/json" aria-label="Machine file" hidden>
+  </div>
+  <div class="group">
+    <button type="button" id="undo" aria-keyshortcuts="Control+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/></svg><span>Undo</span></button>
+    <button type="button" id="redo" aria-keyshortcuts="Control+Shift+Z"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h5"/></svg><span>Redo</span></button>
+    <button type="button" id="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 4.6 3.3c-.8.3-1.1.9-1.1 1.7v.7M12 18.4v.2"/></svg><span>Help</span></button>
+    <button type="button" id="notesButton" aria-expanded="false" aria-controls="notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 9h8M8 13h8M12 9v7"/></svg><span>Notes</span></button>
+  </div>
+</header>
 
-      img {
-        width: 85px;
-        height: auto;
-        max-width: 100px;
-        top: 8px;
-        left: 16px;
-        position: absolute;
-      }
+<nav class="tools" aria-label="Drawing tools">
+  <button type="button" data-tool="move" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5v19l5-5 3.4 7 3-1.4-3.4-7h7z"/></svg><span>Move</span></button>
+  <button type="button" data-tool="state" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M16 11.5v9M11.5 16h9"/></svg><span>State</span></button>
+  <button type="button" data-tool="arrow" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 23C9 11 18 8 27 12M20 7.5l7.3 4.6-6.7 5.5"/></svg><span>Arrow</span></button>
+  <button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 20 11-12q2-2 4 0l6 6q2 2 0 4l-7 8h-8zM11 14l9 9M9 28h18"/></svg><span>Erase</span></button>
+  <button type="button" id="fit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 11V5h6M21 5h6v6M27 21v6h-6M11 27H5v-6"/><circle cx="16" cy="16" r="4"/></svg><span>Fit</span></button>
+</nav>
 
-      canvas {
-        display: block;
-        max-width: 800px;
-        background: white;
-        border-radius: 20px;
-        -moz-border-radius: 20px;
-        margin: 10px auto;
-      }
-
-      a {
-        color: black;
-      }
-
-      div {
-        margin: 30px auto;
-        text-align: left;
-        max-width: 800px;
-      }
-
-      .error {
-        display: block;
-        color: red;
-        font-size: 28px;
-        line-height: 30px;
-        padding: 30px;
-      }
-
-      p {
-        margin: 30px 0;
-        line-height: 20px;
-      }
-
-      .center {
-        text-align: center;
-      }
-
-      textarea {
-        display: none;
-        width: 75%;
-        height: 400px;
-        margin: 0 auto;
-      }
-
-    </style>
-    <script src="fsm.js"></script>
-    <script>
-      if (typeof btoa == "undefined") {
-        function btoa(str) {
-          var chars =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
-          var encoded = [];
-          var c = 0;
-          while (c < str.length) {
-            var b0 = str.charCodeAt(c++);
-            var b1 = str.charCodeAt(c++);
-            var b2 = str.charCodeAt(c++);
-            var buf = (b0 << 16) + ((b1 || 0) << 8) + (b2 || 0);
-            var i0 = (buf & (63 << 18)) >> 18;
-            var i1 = (buf & (63 << 12)) >> 12;
-            var i2 = isNaN(b1) ? 64 : (buf & (63 << 6)) >> 6;
-            var i3 = isNaN(b2) ? 64 : buf & 63;
-            encoded[encoded.length] = chars.charAt(i0);
-            encoded[encoded.length] = chars.charAt(i1);
-            encoded[encoded.length] = chars.charAt(i2);
-            encoded[encoded.length] = chars.charAt(i3);
-          }
-          return encoded.join("");
-        }
-      }
-    </script>
-  </head>
-  <body style="background-color: wheat">
-    <a href="https://zaitouncrs.weebly.com" target="_blank">
-      <img src="logo crs.png" alt="Logo" />
-    </a>
-    <h1>Finite State Machine Designer</h1>
-    <canvas id="canvas" width="800" height="600">
-      <span class="error"
-        >Your browser does not support<br />the HTML5 &lt;canvas&gt;
-        element</span
-      >
-    </canvas>
-    <div>
-      <!-- <p class="center">
-        Export as:
-		<a href="javascript:saveAsPNG()">PNG</a> |
-        <a href="javascript:saveAsSVG()">SVG</a> |
-        <a href="javascript:saveAsLaTeX()">LaTeX</a>
-      </p> -->
-      <textarea id="output"></textarea>
-      <div class="center">
-        <p>You can save the design by pressing: Right click ---> Save as</p>
-        <p>Image will be saved as .png format.</p>
-      </div>
-      <p>&nbsp; How to use it:</p>
-      <ul>
-        <li><b>Add a state:</b> double-click on the canvas</li>
-        <li><b>Add an arrow:</b> shift-drag on the canvas</li>
-        <li><b>Move something:</b> drag it around</li>
-        <li>
-          <b>Delete something:</b> click it and press the delete key (not the
-          backspace key)
-        </li>
-      </ul>
-      <ul>
-        <li><b>Make accept state:</b> double-click on an existing state</li>
-        <li>
-          <b>Type numeric subscript:</b> put an underscore before the number
-          (like "S_0")
-        </li>
-        <li>
-          <b>Type greek letter:</b> put a backslash before it (like "\beta")
-        </li>
-      </ul>
+<main class="sheet" id="sheet">
+  <div class="stage" id="stage">
+    <svg id="draw" role="group" aria-label="Drawing sheet" aria-describedby="inWords"><defs>
+      <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".3" stop-color="#d9a94e"/><stop offset=".55" stop-color="#9a6a20"/><stop offset=".75" stop-color="#e2b65f"/><stop offset="1" stop-color="#7a5015"/></linearGradient>
+      <filter id="soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      <filter id="worn" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".055 .09" numOctaves="4" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 5.1"/><feComposite in="SourceGraphic" operator="in" result="a"/><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="3"/><feDisplacementMap in="a" scale="2.2"/></filter></defs>
+      <g id="world"><g id="guideLayer"></g><g id="edgeLayer"></g><g id="startLayer"></g><g id="stateLayer"></g><g id="handleLayer"></g><g id="ringLayer"></g></g></svg>
+    <div class="hint" id="hint" hidden></div>
+    <div class="stamp" id="stamp" aria-hidden="true" hidden><div class="print"><b></b><i></i></div><div class="block"><s></s></div></div>
+    <form class="label-form" id="labelForm" aria-label="Selected item" hidden autocomplete="off"></form>
+    <div class="shared" id="shared" role="region" aria-label="Two machines" hidden>
+      <p id="choiceText"></p>
+      <div><button type="button" id="keepShared">Keep this one</button><button type="button" id="backToMine"></button></div>
     </div>
-    <p>
-      Created by
-      <a href="https://mohammadzaytoun-portfolio.netlify.app" target="_blank"
-        >Mohammad Zaytoun</a
-      >
-      in 2022
-    </p>
-    <p>Special thanks to Dr. Fatima Abdallah who helped me pass this course.</p>
-    <p style="font-size: small">(: Good luck with this course MU students :)</p>
-    <!-- ------------------ -->
-    <!-- <script src="script.js"></script>
-	<div class="kbrow">
-        <input
-          id="aboutpop"
-          onclick="show(&#39;about&#39;);"
-          type="button"
-          value="How to use"
-          class="flat btn200"
-        />
-      </div>
+    <p class="toast" id="toast" role="status"></p>
+  </div>
+  <aside class="notes" id="notes" aria-label="Notes on this machine">
+    <div class="notes-head"><label class="sr" for="machineName">Name of this machine</label><input id="machineName" maxlength="40" spellcheck="false"><p id="machineNote"></p><button type="button" id="closeNotes">Close notes</button></div>
+    <div class="notes-body">
+      <section><h2>Arrows as a table</h2><div class="scroller" id="table"></div></section>
+      <section><h2>Checks</h2><ul id="checks"></ul></section>
+      <section><h2>Words tried</h2><ul id="tests"></ul></section>
+    </div>
+    <footer><h1>Finite State Machine Designer</h1><p>Mohammad Zaytoun, 2022. Based on <a href="https://madebyevan.com/fsm/" target="_blank" rel="noopener">Evan Wallace’s designer</a>, MIT licence. With thanks to Dr. Fatima Abdallah.</p></footer>
+  </aside>
+  <section class="sr" aria-label="The machine in words"><div id="inWords"></div></section>
+</main>
 
-    <div id="about" class="window about" style="display: none; z-index: 100000">
-      <input
-        onclick="hide(&#39;about&#39;);"
-        type="button"
-        value="X"
-        class="flat close"
-      />
-      <div id="enAbout" class="en" style="display: none">
-        <table>
-          <tbody>
-            <tr>
-              <td style="width: 35%">
-				<p>Still need work but I don't care anymore lol</p>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div> -->
-    <!-- ------------------ -->
-  </body>
+<section class="ruler" aria-label="Run a word">
+  <div class="scale"><label for="word">Word</label>
+    <div class="tape" id="tape"><div class="cells" id="cells" aria-hidden="true"></div><input id="word" maxlength="200" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" dir="ltr" placeholder="type a word, or leave it empty"><div class="cursor" id="cursor" aria-hidden="true" hidden></div></div>
+    <p id="status" role="status"></p></div>
+  <div class="drive">
+    <label class="speed"><span>Speed</span><input type="range" id="speed" min="0.5" max="4" step="0.25" value="1"></label>
+    <button type="button" id="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5 7 12l9 7z"/><path d="M5 5v14"/></svg><span>Back<span class="sr"> one letter</span></span></button>
+    <button type="button" id="play" class="knob"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M8 4.5v15L20 12z"/></svg><span id="playText">Play</span></button>
+    <button type="button" id="step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 9 7-9 7z"/><path d="M19 5v14"/></svg><span>Step<span class="sr"> one letter</span></span></button>
+  </div>
+</section>
+
+<dialog id="helpBox" aria-labelledby="helpTitle"><h2 id="helpTitle">How to draw</h2>
+<dl><dt>New state</dt><dd>Double-click the paper, or pick State and tap.</dd>
+<dt>Arrow</dt><dd>Select a state and pull the brass dot to another state. Or hold Shift and drag. Or pick Arrow and tap one state, then the other.</dd>
+<dt>Loop</dt><dd>Pull an arrow out of a state and back onto it, or tap the same state twice with Arrow.</dd>
+<dt>Start arrow</dt><dd>With Arrow, or holding Shift, drag from empty paper onto a state. Or select a state and press Start.</dd>
+<dt>Accept state</dt><dd>Double-click a state.</dd>
+<dt>Letters</dt><dd>Select an arrow and type, for example 0, 1. Each character is one letter. ε means “move without reading”.</dd>
+<dt>Shape</dt><dd>Drag states, arrows, loops and the start arrow. Drag the paper to pan, scroll or pinch to zoom.</dd>
+<dt>Names</dt><dd>S_1 becomes S₁ and \beta becomes β.</dd>
+<dt>Keyboard</dt><dd>Tab goes through states and arrows. Arrow keys move or bend, Enter edits, Delete removes, 1 to 4 pick a tool, Ctrl+Z undoes, Space plays.</dd>
+<dt>Drawing by keyboard</dt><dd>Press 2, then Enter, to add a state. Press 3, then Enter on one state and on the next, to draw an arrow. With nothing selected, arrow keys pan, + and − zoom, 0 fits.</dd></dl>
+<form method="dialog"><button>Close</button></form></dialog>
+<noscript><p class="noscript">The designer needs JavaScript to draw and run machines.</p></noscript>
+</body>
 </html>

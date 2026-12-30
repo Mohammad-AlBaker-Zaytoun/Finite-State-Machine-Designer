@@ -1,0 +1,49 @@
+.notes { display: flex; flex-direction: column; min-height: 0; border-left: 2px solid var(--ink); font-size: 16px; user-select: text; -webkit-user-select: text; }
+.notes h2 { font-size: 16px; margin-bottom: 5px; }
+.notes a { color: inherit; }
+.notes-head { padding: 12px 16px; border-bottom: 2px solid var(--ink); }
+#machineName { width: 100%; border: 0; background: none; font-size: 25px; font-weight: 700; padding: 2px 0; border-radius: 0; text-overflow: ellipsis; }
+#machineNote { line-height: 1.35; }
+#machineNote:empty { display: none; }
+#closeNotes { display: none; }
+
+.notes-body { flex: 1; overflow: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: #0e182280 transparent; }
+.notes-body section { padding: 11px 16px 12px; border-bottom: 1.5px solid #0e182259; }
+.notes-body section:last-child { border: 0; }
+
+.scroller { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 18px; }
+th, td { padding: 2px 12px 2px 0; text-align: left; font-weight: 400; white-space: nowrap; }
+thead th { border-bottom: 1.5px solid var(--ink); }
+thead th + th { padding-left: 9px; }
+td { min-width: 44px; padding: 2px 9px; border-radius: 3px; }
+td button { padding: 0; min-height: 26px; min-width: 26px; text-align: left; }
+td.lit, td:has(button:hover) { background: #d3a24ab0; }
+th .mark { display: inline-block; width: 20px; }
+th .accepts { border: 1.5px solid; border-radius: 20px; padding: 0 6px; outline: 1.5px solid; outline-offset: 1.5px; }
+
+#checks li { padding: 2px 0 2px 20px; position: relative; line-height: 1.32; }
+#checks li::before { content: ''; position: absolute; left: 0; top: 8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+#checks .good::before { background: var(--green); border-color: var(--green); }
+#checks .bad::before { background: var(--red); border-color: var(--red); }
+#checks button { padding: 0; min-height: 24px; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+#tests li { display: flex; align-items: center; gap: 8px; }
+#tests button { padding: 3px 0; min-height: 30px; text-align: left; }
+#tests .again { flex: 1; min-width: 0; display: flex; gap: 9px; }
+#tests .word { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+#tests .result { display: block; }
+#tests .result::first-letter { color: var(--red); font-weight: 700; }
+#tests .result.ok::first-letter { color: var(--green); }
+#tests .forget { width: 30px; text-align: center; }
+#tests .again:hover .word { text-decoration: underline; }
+
+.notes footer { border-top: 2px solid var(--ink); padding: 10px 34px 12px 16px; font-size: 14px; line-height: 1.35; }
+.notes h1 { font-size: 16px; }
+
+@media (max-height: 720px) and (min-width: 861px) {
+  #machineName { font-size: 22px; }
+  .notes-head { padding: 8px 16px; }
+  .notes footer { padding: 7px 34px 8px 16px; }
+  .notes-body section { padding: 8px 16px; }
+}

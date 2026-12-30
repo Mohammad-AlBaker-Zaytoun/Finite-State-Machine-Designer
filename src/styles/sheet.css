@@ -1,0 +1,63 @@
+.sheet { grid-column: 2; z-index: 1; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--notes); min-height: 0; margin: 0 24px 18px 0; color: var(--ink); }
+.sheet.flat { background: #e9e1cb; }
+.stage { position: relative; overflow: hidden; min-width: 0; }
+
+#draw { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; stroke: none; cursor: default; }
+#draw[data-tool='state'], #draw[data-tool='arrow'] { cursor: crosshair; }
+#draw[data-tool='erase'] { cursor: cell; }
+#draw.over-item { cursor: grab; }
+#draw g { outline: none; }
+
+/* Ink */
+.ink { stroke: var(--ink); stroke-width: 2.3; }
+.ink-again { stroke: var(--ink); stroke-width: 1.1; opacity: .55; }
+.tip { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+.lbl { fill: var(--ink); stroke: none; font-size: 21px; text-anchor: middle; dominant-baseline: central; }
+.start .lbl { font-size: 18px; }
+/* A letter the alphabet has no drawing for: gone over with a round pen so it reads as inked, not typeset. */
+.lbl .traced { stroke: var(--ink); stroke-width: .55px; font-weight: 400; }
+
+/* Brass: whatever is live */
+.glow { stroke: var(--brass); stroke-width: 0; opacity: .75; transition: stroke-width .15s; }
+.edge.lit .glow, .edge.sel .glow { stroke-width: 9; }
+.edge.taken .glow { stroke-width: 8; opacity: .8; }
+.edge.next .glow { stroke-width: 11; opacity: .95; }
+.edge:focus-visible .glow, .start:focus-visible .glow { stroke: var(--focus-dark); stroke-width: 8; opacity: .5; }
+.halo { stroke: var(--brass-ink); stroke-width: 0; stroke-dasharray: 5 5; }
+.state.sel .halo { stroke-width: 2.5; }
+.state.pend .halo { stroke-width: 4; stroke-dasharray: none; stroke: var(--brass); }
+.state:focus-visible .halo { stroke: var(--focus-dark); stroke-width: 3.5; stroke-dasharray: none; }
+.wash { fill: transparent; }
+.state.lit .wash { fill: #d3a24a66; }
+
+/* A new shape is drawn, not switched on */
+.fresh .ink, .fresh .ink-again { stroke-dasharray: 1 1; animation: draw .55s cubic-bezier(.5, .1, .3, 1) both; }
+.fresh .ink-again { animation-delay: .12s; }
+.fresh .tip, .fresh .lbl { animation: show .2s .45s both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes show { from { opacity: 0; } }
+
+.guide { stroke: #1c6fa8; stroke-width: 1.2; stroke-dasharray: 7 5; }
+.ghost { stroke: var(--brass-ink); stroke-width: 2.6; stroke-dasharray: 8 6; }
+.handle circle { fill: url(#brass); stroke: #5b3c0d; stroke-width: 1.5; cursor: grab; }
+.handle path { stroke: #2c1c04; stroke-width: 2.2; pointer-events: none; }
+
+/* The brass ring */
+.ring-metal { stroke: url(#brass); }
+.ring-rim { stroke: #4d3208; stroke-width: 1.2; }
+.ring-shadow { stroke: #1a1206; opacity: .5; filter: url(#soft); }
+
+.hint { position: absolute; left: 54px; bottom: 22px; color: #33414c; font-size: 18px; line-height: 1.5; pointer-events: none; transform: rotate(-1.5deg); transition: opacity .3s; }
+.running .hint { opacity: 0; }
+.toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 6; width: max-content; max-width: calc(100% - 24px); padding: 10px 16px; background: var(--ink); color: var(--bone); border-radius: 4px; pointer-events: none; }
+.toast:empty { visibility: hidden; }
+
+.shared { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 5; display: flex; align-items: center; gap: 16px; width: max-content; max-width: min(640px, calc(100% - 24px)); padding: 10px 12px 10px 16px; background: #fbf7ea; border-radius: 3px; box-shadow: 0 10px 26px #0006, 0 0 0 1px #0e182230; font-size: 15px; line-height: 1.35; }
+.shared div { display: flex; flex: none; gap: 6px; }
+.shared button { min-height: 44px; padding: 0 12px; border: 1.5px solid #0e182266; border-radius: 3px; }
+.shared #keepShared { background: var(--ink); color: #fbf7ea; border-color: var(--ink); }
+
+@media (max-height: 720px) and (min-width: 861px) {
+  .sheet { margin-bottom: 12px; }
+  .hint { font-size: 16px; bottom: 16px; }
+}

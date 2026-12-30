@@ -1,0 +1,87 @@
+/* Phones. Notes become a drawer; the queries match COMPACT in src/ui/screen.ts. */
+@media (max-width: 860px), (max-height: 500px) {
+  .strip { padding: 0 6px; }
+  .strip button, .menu summary { padding: 0 9px; gap: 6px; }
+  .strip .group > button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .group { gap: 0; }
+  .wide { display: none; }
+  .drop { width: min(290px, 84vw); }
+  #saveMenu .drop { left: -70px; }
+  #notesButton { display: flex; }
+
+  .sheet { grid-template-columns: minmax(0, 1fr); }
+  .sheet.drawer-open { z-index: 9; }
+  .notes { position: fixed; inset: auto 0 0; height: min(74dvh, 620px); z-index: 9; background: #f3ecda; border: 0; border-top: 3px solid var(--brass); box-shadow: 0 -20px 60px #000c; transform: translateY(105%); visibility: hidden; transition: transform .32s cubic-bezier(.2, .8, .3, 1), visibility 0s .32s; }
+  .notes.open { transform: none; visibility: visible; transition-delay: 0s; }
+  .notes td button, #tests button { min-height: 40px; }
+  #tests .forget { width: 44px; }
+  #closeNotes { display: block; min-height: 44px; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+  .print i { display: none; }
+  .print b { font-size: 70px; }
+  .hint { font-size: 16px; left: 38px; bottom: 42px; }
+  #rodLower, #rodUpper { stroke-width: 4; }
+  #elbow { display: none; }
+
+  dialog { padding: 18px; }
+  dl { grid-template-columns: 1fr; gap: 2px; }
+  dd { margin-bottom: 9px; }
+}
+
+/* Upright: tools and ruler stack under the sheet. */
+@media (max-width: 860px) and (min-height: 501px) {
+  :root { --strip: 52px; --rule: 156px; --rail: 0px; }
+  body { grid-template: var(--strip) minmax(0, 1fr) 64px var(--rule) / minmax(0, 1fr); }
+  .sheet { grid-column: 1; grid-row: 2; margin: 0 10px; }
+  .tools { grid-row: 3; flex-direction: row; gap: 2px; justify-content: space-around; padding: 0 8px; }
+  .tools button { height: 56px; width: 62px; }
+  .tools svg { width: 26px; height: 26px; }
+  .tools #fit { margin: 0; }
+  .ruler { grid-row: 4; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; padding: 10px 12px max(8px, env(safe-area-inset-bottom)); }
+  .scale { flex: none; column-gap: 10px; }
+  .tape { height: 46px; }
+  .cells span { line-height: 52px; }
+  #status { grid-column: 1 / -1; margin-top: 3px; font-size: 15px; }
+  .drive { justify-content: space-between; }
+  .drive button { height: 52px; }
+  .drive .knob { height: 52px; width: 122px; }
+  .speed { margin: 0; }
+  .speed input { width: 86px; }
+}
+@media (max-width: 560px) {
+  .shared { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 12px; width: calc(100% - 24px); }
+  .shared button { flex: 1; }
+}
+@media (max-width: 360px) {
+  .strip button, .menu summary { padding: 0 7px; }
+  .toast { font-size: 14px; }
+  #word::placeholder { font-size: 16px; text-indent: 8px; }
+  .drive { gap: 4px; }
+  .drive button { min-width: 48px; }
+  .drive .knob { width: 106px; font-size: 20px; }
+  .speed input { width: 72px; }
+}
+
+/* On its side: tools stay at the edge and the ruler is one low row, so the paper keeps the height. */
+@media (max-height: 500px) {
+  :root { --strip: 44px; --rule: 72px; --rail: calc(52px + env(safe-area-inset-left)); }
+  .strip { padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right)); }
+  .sheet { margin: 0 max(10px, env(safe-area-inset-right)) 8px 0; }
+  .tools { gap: 0; padding-left: env(safe-area-inset-left); }
+  .tools button { width: 46px; height: auto; flex: 0 1 46px; min-height: 0; }
+  .tools button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tools svg { width: 25px; height: 25px; }
+  .tools #fit { margin: 0; }
+  .ruler { gap: 12px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); }
+  .scale { column-gap: 10px; }
+  .tape { height: 40px; }
+  .cells span { line-height: 46px; }
+  #status { margin-top: 2px; height: 20px; font-size: 14px; line-height: 20px; }
+  .drive { gap: 4px; }
+  .drive button { min-width: 46px; height: 50px; }
+  .drive .knob { width: 104px; height: 50px; font-size: 20px; }
+  .speed { margin: 0; }
+  .speed input { width: 72px; }
+  .notes { height: 86dvh; }
+  .hint { display: none; }
+}
